@@ -1,7 +1,7 @@
 {
   "name": "trifle-cli",
-  "description": "Command-line metrics with local SQLite storage. Agent analytics workflows, push/query patterns, MCP server mode.",
-  "version": "1.0.0",
+  "description": "Use the Trifle App HTTP API or CLI for metrics, traces, and source management. Includes direct database and MCP usage.",
+  "version": "1.1.0",
   "author": {
     "name": "Trifle"
   }

@@ -1,16 +1,16 @@
 # Trifle Skills
 
-Agent skills for the [Trifle](https://trifle.io) ecosystem. Teach AI coding agents how to use Trifle Stats, Trifle Traces, and Trifle CLI effectively with best practices, payload structure guidelines, and real-world patterns.
-
-Part of the [Trifle](https://trifle.io) ecosystem.
+Agent skills for the [Trifle](https://trifle.io) ecosystem.
 
 ## Skills
 
 | Skill | What it teaches |
 |-------|----------------|
-| **[trifle-stats](trifle-stats/skills/trifle-stats/SKILL.md)** | Time-series metrics in Ruby, Elixir, and Go. Values payload structure, dimensional tracking, duration with standard deviation, key splitting strategies. |
-| **[trifle-traces](trifle-traces/skills/trifle-traces/SKILL.md)** | Structured execution tracing in Ruby. How to trace conditions, API calls, loops, and objects so the full execution flow is readable. |
-| **[trifle-cli](trifle-cli/skills/trifle-cli/SKILL.md)** | Command-line metrics with local SQLite storage. Agent analytics workflows, push/query patterns, MCP server mode. |
+| [trifle-api](trifle-cli/skills/trifle-api/SKILL.md) | App HTTP API and CLI workflows for metrics, traces, tokens, and sources. Includes direct database and MCP usage. |
+| [trifle-stats](trifle-stats/skills/trifle-stats/SKILL.md) | Shared metric keys, payload design, query paths, and Nocturnal bucketing. |
+| [trifle-stats-ruby](trifle-stats/skills/trifle-stats-ruby/SKILL.md), [trifle-stats-elixir](trifle-stats/skills/trifle-stats-elixir/SKILL.md), [trifle-stats-go](trifle-stats/skills/trifle-stats-go/SKILL.md) | Stats setup and runnable examples for each language. |
+| [trifle-traces](trifle-traces/skills/trifle-traces/SKILL.md) | Shared execution tracing, lifecycle, and persistence concepts. |
+| [trifle-traces-ruby](trifle-traces/skills/trifle-traces-ruby/SKILL.md), [trifle-traces-elixir](trifle-traces/skills/trifle-traces-elixir/SKILL.md) | Traces setup, framework integrations, and runnable examples. |
 
 ## Install
 
@@ -42,10 +42,10 @@ npx -y @trifle-io/install install pi
 npx -y @trifle-io/install install pi-project
 ```
 
-Install a single skill with `--skill`:
+Select a skill with `--skill`. Selecting a language skill also installs its shared concepts.
 
 ```sh
-npx -y @trifle-io/install install codex --skill trifle-stats
+npx -y @trifle-io/install install codex --skill trifle-stats-go
 ```
 
 Use `--dir` to install into a different project root. For Codex, `--dir` overrides `$CODEX_HOME`.
@@ -63,9 +63,11 @@ npx -y @trifle-io/install install codex --force
 
 After installing, restart Codex to pick up new skills.
 
+`--skill trifle-cli` remains an alias for `trifle-api`. If you previously installed a standalone `trifle-cli` skill or rule, remove that old copy when you switch to `trifle-api`.
+
 ### Claude Code marketplace
 
-Add this repo as a marketplace source and install skills:
+Each marketplace plugin installs its skill group. The `trifle-cli` plugin provides `trifle-api`.
 
 ```sh
 /plugin marketplace add trifle-io/skills
@@ -74,109 +76,16 @@ Add this repo as a marketplace source and install skills:
 /plugin install trifle-cli@trifle-io/skills
 ```
 
-### Manual install
+### Install from a checkout
 
-#### Claude Code
-
-Copy skill directories into your project:
+Run the installer directly from this repository to install the checkout's current skills.
 
 ```sh
-mkdir -p .claude/skills
-cp -r trifle-stats/skills/trifle-stats .claude/skills/
-cp -r trifle-traces/skills/trifle-traces .claude/skills/
-cp -r trifle-cli/skills/trifle-cli .claude/skills/
+node bin/trifle-skills.js install codex --skill trifle-traces-elixir
+node bin/trifle-skills.js install cursor --skill trifle-api
 ```
 
-#### OpenAI Codex
-
-Install skills into your Codex skills directory (`$CODEX_HOME/skills`, defaults to `~/.codex/skills`).
-
-```sh
-CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
-mkdir -p "$CODEX_HOME/skills"
-cp -R trifle-stats/skills/trifle-stats "$CODEX_HOME/skills/trifle-stats"
-cp -R trifle-traces/skills/trifle-traces "$CODEX_HOME/skills/trifle-traces"
-cp -R trifle-cli/skills/trifle-cli "$CODEX_HOME/skills/trifle-cli"
-```
-
-Or install from GitHub inside Codex via `$skill-installer`:
-
-```text
-$skill-installer install https://github.com/trifle-io/skills/tree/main/skills/trifle-stats
-$skill-installer install https://github.com/trifle-io/skills/tree/main/skills/trifle-traces
-$skill-installer install https://github.com/trifle-io/skills/tree/main/skills/trifle-cli
-```
-
-After installing, restart Codex to pick up new skills.
-
-#### Cursor
-
-Copy skill content into `.cursor/rules/`:
-
-```sh
-mkdir -p .cursor/rules
-cp trifle-stats/skills/trifle-stats/SKILL.md .cursor/rules/trifle-stats.mdc
-cp trifle-traces/skills/trifle-traces/SKILL.md .cursor/rules/trifle-traces.mdc
-cp trifle-cli/skills/trifle-cli/SKILL.md .cursor/rules/trifle-cli.mdc
-```
-
-#### Windsurf
-
-Copy skill content into `.windsurf/rules/` or append to `.windsurfrules`:
-
-```sh
-mkdir -p .windsurf/rules
-cp trifle-stats/skills/trifle-stats/SKILL.md .windsurf/rules/trifle-stats.md
-cp trifle-traces/skills/trifle-traces/SKILL.md .windsurf/rules/trifle-traces.md
-cp trifle-cli/skills/trifle-cli/SKILL.md .windsurf/rules/trifle-cli.md
-```
-
-#### Cline
-
-Copy skill directories into `.cline/skills/`:
-
-```sh
-mkdir -p .cline/skills
-cp -r trifle-stats/skills/trifle-stats .cline/skills/
-cp -r trifle-traces/skills/trifle-traces .cline/skills/
-cp -r trifle-cli/skills/trifle-cli .cline/skills/
-```
-
-#### Hermes Agent
-
-Copy skill directories into `~/.hermes/skills/`:
-
-```sh
-mkdir -p ~/.hermes/skills
-cp -r trifle-stats/skills/trifle-stats ~/.hermes/skills/
-cp -r trifle-traces/skills/trifle-traces ~/.hermes/skills/
-cp -r trifle-cli/skills/trifle-cli ~/.hermes/skills/
-```
-
-#### Pi Coding Agent
-
-Copy skill directories into Pi's global skills directory:
-
-```sh
-PI_AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
-mkdir -p "$PI_AGENT_DIR/skills"
-cp -r trifle-stats/skills/trifle-stats "$PI_AGENT_DIR/skills/"
-cp -r trifle-traces/skills/trifle-traces "$PI_AGENT_DIR/skills/"
-cp -r trifle-cli/skills/trifle-cli "$PI_AGENT_DIR/skills/"
-```
-
-Or install project-local skills:
-
-```sh
-mkdir -p .pi/skills
-cp -r trifle-stats/skills/trifle-stats .pi/skills/
-cp -r trifle-traces/skills/trifle-traces .pi/skills/
-cp -r trifle-cli/skills/trifle-cli .pi/skills/
-```
-
-#### Any other agent
-
-These skills follow the [Agent Skills](https://agentskills.io) open standard. Each skill is a `SKILL.md` file with YAML frontmatter and markdown instructions. Copy the content into whatever custom instructions mechanism your agent supports.
+For manual installation in an [Agent Skills](https://agentskills.io) directory, copy the complete skill directories from `trifle-cli/skills/`, `trifle-stats/skills/`, or `trifle-traces/skills/` to your agent's skills directory. Include the matching shared concepts skill when copying a language skill. Use the installer for Cursor and Windsurf rules so referenced content ships with the rule.
 
 ## Documentation
 
@@ -191,7 +100,8 @@ Full Trifle documentation at **[docs.trifle.io](https://docs.trifle.io)**
 | **[Trifle::Stats (Ruby)](https://github.com/trifle-io/trifle-stats)** | Time-series metrics library for Ruby. |
 | **[Trifle.Stats (Elixir)](https://github.com/trifle-io/trifle_stats)** | Time-series metrics library for Elixir. |
 | **[Trifle Stats (Go)](https://github.com/trifle-io/trifle_stats_go)** | Time-series metrics library for Go. |
-| **[Trifle::Traces](https://github.com/trifle-io/trifle-traces)** | Structured execution tracing for background jobs. |
+| **[Trifle::Traces (Ruby)](https://github.com/trifle-io/trifle-traces)** | Structured execution tracing for Ruby jobs and requests. |
+| **[Trifle.Traces (Elixir)](https://github.com/trifle-io/trifle_traces)** | Structured execution tracing for Elixir jobs and requests. |
 
 ## Contributing
 

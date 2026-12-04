@@ -1,6 +1,6 @@
 {
   "name": "trifle-skills",
-  "description": "Agent skills for the Trifle ecosystem. Time-series metrics, execution tracing, and CLI analytics.",
+  "description": "Agent skills for Trifle Stats, Trifle Traces, and Trifle App API and CLI workflows.",
   "owner": {
     "name": "Trifle"
   },
@@ -8,17 +8,17 @@
     {
       "name": "trifle-stats",
       "source": "./trifle-stats",
-      "description": "Time-series metrics in Ruby, Elixir, and Go. Values payload structure, dimensional tracking, duration with standard deviation, key splitting strategies."
+      "description": "Shared Trifle Stats concepts with implementation skills for Ruby, Elixir, and Go."
     },
     {
       "name": "trifle-traces",
       "source": "./trifle-traces",
-      "description": "Structured execution tracing in Ruby. Trace conditions, API calls, loops, and objects so the full execution flow is readable."
+      "description": "Shared Trifle Traces concepts with implementation skills for Ruby and Elixir."
     },
     {
       "name": "trifle-cli",
       "source": "./trifle-cli",
-      "description": "Command-line metrics with local SQLite storage. Agent analytics workflows, push/query patterns, MCP server mode."
+      "description": "Use the Trifle App HTTP API or CLI for metrics, traces, and source management. Includes direct database and MCP usage."
     }
   ]
 }

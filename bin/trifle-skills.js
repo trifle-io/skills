@@ -7,18 +7,17 @@ const path = require('path');
 const readline = require('readline/promises');
 
 const PACKAGE_ROOT = path.resolve(__dirname, '..');
-const SKILL_NAMES = ['trifle-stats', 'trifle-traces', 'trifle-cli'];
-const SKILLS = {
-  'trifle-stats': {
-    sourceDir: path.join(PACKAGE_ROOT, 'trifle-stats', 'skills', 'trifle-stats')
-  },
-  'trifle-traces': {
-    sourceDir: path.join(PACKAGE_ROOT, 'trifle-traces', 'skills', 'trifle-traces')
-  },
-  'trifle-cli': {
-    sourceDir: path.join(PACKAGE_ROOT, 'trifle-cli', 'skills', 'trifle-cli')
-  }
-};
+const SKILLS = new Map([
+  ['trifle-api', { plugin: 'trifle-cli' }],
+  ['trifle-stats', {}],
+  ['trifle-stats-ruby', { concepts: 'trifle-stats' }],
+  ['trifle-stats-elixir', { concepts: 'trifle-stats' }],
+  ['trifle-stats-go', { concepts: 'trifle-stats' }],
+  ['trifle-traces', {}],
+  ['trifle-traces-ruby', { concepts: 'trifle-traces' }],
+  ['trifle-traces-elixir', { concepts: 'trifle-traces' }]
+]);
+const SKILL_NAMES = [...SKILLS.keys()];
 
 const TARGETS = {
   codex: {
@@ -207,9 +206,7 @@ async function interactiveInstall() {
 
     const skillChoice = await choose(rl, 'Which skills do you want to install?', [
       ['all', 'All skills'],
-      ['trifle-stats', 'trifle-stats'],
-      ['trifle-traces', 'trifle-traces'],
-      ['trifle-cli', 'trifle-cli'],
+      ...SKILL_NAMES.map((name) => [name, name]),
       ['custom', 'Choose multiple']
     ]);
 
@@ -402,22 +399,26 @@ function normalizeSkills(skills) {
     return SKILL_NAMES;
   }
 
-  const unique = [];
-  for (const skill of skills) {
-    if (!SKILLS[skill]) {
-      fail(`Unknown skill: ${skill}. Expected one of: ${SKILL_NAMES.join(', ')}`);
+  const unique = new Set();
+  for (const requested of skills) {
+    const skill = requested === 'trifle-cli' ? 'trifle-api' : requested;
+    const definition = SKILLS.get(skill);
+    if (!definition) {
+      fail(`Unknown skill: ${requested}. Expected one of: ${SKILL_NAMES.join(', ')}`);
     }
-    if (!unique.includes(skill)) {
-      unique.push(skill);
+    if (definition.concepts) {
+      unique.add(definition.concepts);
     }
+    unique.add(skill);
   }
 
-  return unique;
+  return [...unique];
 }
 
 function buildOperations(targetName, root, skills) {
   return skills.map((skill) => {
-    const sourceDir = SKILLS[skill].sourceDir;
+    const { plugin, concepts } = SKILLS.get(skill);
+    const sourceDir = path.join(PACKAGE_ROOT, plugin || concepts || skill, 'skills', skill);
     const sourceSkillFile = path.join(sourceDir, 'SKILL.md');
     const target = TARGETS[targetName].destination(root, skill);
 
@@ -429,11 +430,27 @@ function buildOperations(targetName, root, skills) {
       skill,
       type: target.type,
       sourceDir,
-      sourceSkillFile,
+      fileContent: target.type === 'file' ? renderRule(sourceSkillFile) : null,
       destPath: target.path,
       action: 'install'
     };
   });
+}
+
+function renderRule(skillFile) {
+  const references = new Map();
+  const body = fs.readFileSync(skillFile, 'utf8').replace(
+    /\[([^\]\n]+)\]\((references\/[\w-]+\.md)\)/g,
+    (_match, label, reference) => {
+      if (!references.has(reference)) {
+        const source = path.join(path.dirname(skillFile), reference);
+        references.set(reference, fs.readFileSync(source, 'utf8').trimEnd());
+      }
+      return `**${label}** below`;
+    }
+  );
+
+  return [body.trimEnd(), ...references.values()].join('\n\n') + '\n';
 }
 
 function findConflicts(operations, force) {
@@ -447,7 +464,7 @@ function findConflicts(operations, force) {
 
     const same = operation.type === 'directory'
       ? directoryContainsSource(operation.sourceDir, operation.destPath)
-      : sameFile(operation.sourceSkillFile, operation.destPath);
+      : fileContains(operation.destPath, operation.fileContent);
 
     if (same) {
       operation.action = 'unchanged';
@@ -479,7 +496,7 @@ function performCopy(operation) {
   }
 
   ensureDirectory(path.dirname(operation.destPath));
-  fs.copyFileSync(operation.sourceSkillFile, operation.destPath);
+  fs.writeFileSync(operation.destPath, operation.fileContent);
 }
 
 function directoryContainsSource(sourceDir, destDir) {
@@ -512,7 +529,15 @@ function directoryContainsSource(sourceDir, destDir) {
 
 function sameFile(first, second) {
   try {
-    return fs.readFileSync(first, 'utf8') === fs.readFileSync(second, 'utf8');
+    return fileContains(second, fs.readFileSync(first, 'utf8'));
+  } catch (_error) {
+    return false;
+  }
+}
+
+function fileContains(file, content) {
+  try {
+    return fs.readFileSync(file, 'utf8') === content;
   } catch (_error) {
     return false;
   }
@@ -563,12 +588,14 @@ Options:
 
 Skills:
   ${SKILL_NAMES.join(', ')}
+  Language skills include their shared concepts skill.
+  trifle-cli is an alias for trifle-api.
 
 Examples:
   npx -y @trifle-io/install
   npx -y @trifle-io/install install codex
   npx -y @trifle-io/install skills claude --dir /path/to/project
-  npx -y @trifle-io/install skills cursor --skill trifle-stats
+  npx -y @trifle-io/install skills cursor --skill trifle-stats-go
 `);
 }
 

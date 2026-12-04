@@ -1,7 +1,7 @@
 {
   "name": "trifle-stats",
-  "description": "Time-series metrics in Ruby, Elixir, and Go. Values payload structure, dimensional tracking, duration with standard deviation, key splitting strategies.",
-  "version": "1.0.0",
+  "description": "Shared Trifle Stats concepts with implementation skills for Ruby, Elixir, and Go.",
+  "version": "1.0.1",
   "author": {
     "name": "Trifle"
   }

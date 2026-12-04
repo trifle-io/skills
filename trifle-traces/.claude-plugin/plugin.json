@@ -1,7 +1,7 @@
 {
   "name": "trifle-traces",
-  "description": "Structured execution tracing in Ruby. Trace conditions, API calls, loops, and objects so the full execution flow is readable.",
-  "version": "1.0.0",
+  "description": "Shared Trifle Traces concepts with implementation skills for Ruby and Elixir.",
+  "version": "1.1.0",
   "author": {
     "name": "Trifle"
   }
